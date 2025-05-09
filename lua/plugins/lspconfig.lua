@@ -50,6 +50,21 @@ return {
 			local lspconfig = require("lspconfig")
 			lspconfig.omnisharp.setup({
 				cmd = { 'omnisharp' },
+				vim.api.nvim_create_autocmd('LspAttach', {
+					callback = function(args)
+						local client = vim.lsp.get_client_by_id(args.data.client_id)
+						if not client then return end
+
+						if client.supports_method('textDocument/formatting', 0) then
+							vim.api.nvim_create_autocmd('BufWritePre', {
+								buffer = args.buf,
+								callback = function()
+									vim.lsp.buf.format()
+								end,
+							})
+						end
+					end,
+				}),
 				setting = {
 					omnisharp = {
 						-- Roslyn 扩展选项，用于增强智能感知和补全功能
@@ -63,7 +78,10 @@ return {
 						EnableMsBuildLoadProjectsOnDemand = true, -- 项目按需加载，加快启动速度
 						MSBuild = {
 							EnablePackageAutoRestore = true,
-						}
+						},
+						FormattingOptions = {
+							enableEditorConfigSupport = true,
+						},
 					}
 				},
 				capabilities = capabilities,
