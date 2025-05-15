@@ -3,7 +3,8 @@ return {
 		"mason-org/mason-lspconfig.nvim",
 		dependencies = {
 			"mason-org/mason.nvim",
-			"neovim/nvim-lspconfig",
+			'neovim/nvim-lspconfig',
+			'Hoffs/omnisharp-extended-lsp.nvim'
 		},
 		config = function()
 			require("mason").setup()
@@ -49,42 +50,55 @@ return {
 			local capabilities = require('cmp_nvim_lsp').default_capabilities()
 			local lspconfig = require("lspconfig")
 			lspconfig.omnisharp.setup({
-				cmd = { 'omnisharp' },
-				vim.api.nvim_create_autocmd('LspAttach', {
-					callback = function(args)
-						local client = vim.lsp.get_client_by_id(args.data.client_id)
-						if not client then return end
-
-						if client.supports_method('textDocument/formatting', 0) then
-							vim.api.nvim_create_autocmd('BufWritePre', {
-								buffer = args.buf,
-								callback = function()
-									vim.lsp.buf.format()
-								end,
-							})
-						end
-					end,
-				}),
-				setting = {
-					omnisharp = {
-						-- Roslyn 扩展选项，用于增强智能感知和补全功能
-						RoslynExtensionsOptions = {
-							EnableAnalyzersSupport = true, -- 启用 Roslyn 分析器支持
-							EnableImportCompletion = true, -- 启用 using 自动补全
-							EnableAsyncCompletion = true, -- 启用异步补全支持
-						},
-
+				cmd = { 'dotnet', vim.fn.stdpath('data') .. '/mason/packages/omnisharp/libexec/OmniSharp.dll' },
+				settings = {
+					RoslynExtensionsOptions = {
+						EnableAnalyzersSupport = true,
+						EnableImportCompletion = true,
+						EnableAsyncCompletion = true,
+						DocumentAnalysisTimeoutMs = 30000,
+						EnableDecompilationSupport = true,
+					},
+					MsBuild = {
+						EnablePackageAutoRestore = true,
+					},
+					FormattingOptions = {
 						EnableEditorConfigSupport = true,
-						EnableMsBuildLoadProjectsOnDemand = true, -- 项目按需加载，加快启动速度
-						MSBuild = {
-							EnablePackageAutoRestore = true,
-						},
-						FormattingOptions = {
-							enableEditorConfigSupport = true,
-						},
-					}
+					},
 				},
 				capabilities = capabilities,
+				vim.keymap.set("n", "gd", require("omnisharp_extended").telescope_lsp_definition,
+					{ noremap = true }),
+			})
+
+			vim.diagnostic.config {
+				virtual_text = {
+					severity = { min = vim.diagnostic.severity.ERROR },
+				},
+				signs = true,
+				underline = true,
+				update_in_insert = false,
+				severity_sort = true,
+			}
+
+			vim.api.nvim_create_autocmd('LspAttach', {
+				callback = function(args)
+					local client = vim.lsp.get_client_by_id(args.data.client_id)
+					if not client then return end
+
+					local supported_filetypes = { cs = true, lua = true }
+
+					if client.supports_method('textDocument/formatting', 0) and
+					    supported_filetypes[vim.bo.filetype]
+					then
+						vim.api.nvim_create_autocmd('BufWritePre', {
+							buffer = args.buf,
+							callback = function()
+								vim.lsp.buf.format()
+							end,
+						})
+					end
+				end,
 			})
 		end
 	}
