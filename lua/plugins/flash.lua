@@ -5,11 +5,12 @@ return {
 		config = function()
 			vim.keymap.set('n', '<leader>w', function()
 				require("flash").jump({
-					pattern = [[\<\w\w\w*\>]],
+					pattern = [[\<\w\{7,}\>]],
 					label = {
 						after = false,
 						before = true,
 						style = 'overlay',
+						chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
 					},
 					search = {
 						mode = 'search',
