@@ -73,7 +73,7 @@ return {
 
 			vim.diagnostic.config {
 				virtual_text = {
-					severity = { min = vim.diagnostic.severity.ERROR },
+					severity = { min = vim.diagnostic.severity.HINT },
 				},
 				signs = true,
 				underline = true,
