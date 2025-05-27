@@ -69,6 +69,7 @@ return {
 				capabilities = capabilities,
 				vim.keymap.set("n", "gd", require("omnisharp_extended").telescope_lsp_definition,
 					{ noremap = true }),
+				vim.keymap.set("n", "qf", vim.lsp.buf.code_action, { desc = "C# LSP quick fix" })
 			})
 
 			vim.diagnostic.config {
