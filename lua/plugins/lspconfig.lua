@@ -4,13 +4,15 @@ return {
 		dependencies = {
 			"mason-org/mason.nvim",
 			'neovim/nvim-lspconfig',
-			'Hoffs/omnisharp-extended-lsp.nvim'
 		},
 		config = function()
-			require("mason").setup()
-			require("mason-lspconfig").setup({
-				ensure_installed = { "omnisharp" },
+			require("mason").setup({
+				registries = {
+					"github:mason-org/mason-registry",
+					"github:Crashdummyy/mason-registry",
+				},
 			})
+			require("mason-lspconfig").setup()
 		end,
 	},
 	{
@@ -47,30 +49,58 @@ return {
 				}
 			)
 
-			local capabilities = require('cmp_nvim_lsp').default_capabilities()
-			local lspconfig = require("lspconfig")
-			lspconfig.omnisharp.setup({
-				cmd = { 'dotnet', vim.fn.stdpath('data') .. '/mason/packages/omnisharp/libexec/OmniSharp.dll' },
+			local capabilities = require("cmp_nvim_lsp").default_capabilities()
+
+
+			-- 统一降低文本变更触发频率（可放在全局）
+			local lsp_flags = { debounce_text_changes = 200 }
+
+			vim.lsp.config("roslyn", {
+				flags = lsp_flags,
+				capabilities = capabilities,
 				settings = {
-					RoslynExtensionsOptions = {
-						EnableAnalyzersSupport = true,
-						EnableImportCompletion = true,
-						EnableAsyncCompletion = true,
-						DocumentAnalysisTimeoutMs = 30000,
-						EnableDecompilationSupport = true,
+					-- 背景分析“收紧”——性能收益显著（字段命名依不同版本可能略有差异）
+					["csharp|background_analysis"] = {
+						open_files_only = true, -- 仅分析已打开文件
+						analyze_generated_files = false -- 源生成文件先不做背景分析
 					},
-					MsBuild = {
-						EnablePackageAutoRestore = true,
+
+					-- 关闭 CodeLens（引用/测试等在大仓库会变慢；需要时再恢复）
+					["csharp|code_lens"] = {
+						dotnet_enable_references_code_lens = false,
+						dotnet_enable_tests_code_lens = false,
 					},
-					FormattingOptions = {
-						EnableEditorConfigSupport = true,
+
+					-- 补全策略降负：先关闭“未导入类型/扩展方法”等
+					["csharp|completion"] = {
+						show_unimported_types    = false,
+						show_extension_methods   = false,
+						enable_regex_completions = false,
+					},
+
+					-- Inlay Hints 全面关闭（与你原配置相反；如需，可只开某两项）
+					["csharp|inlay_hints"] = {
+						csharp_enable_inlay_hints_for_implicit_object_creation = false,
+						csharp_enable_inlay_hints_for_implicit_variable_types  = false,
+						csharp_enable_inlay_hints_for_lambda_parameter_types   = false,
+					},
+
+					-- 符号搜索降负（不在引用程序集里找）
+					["csharp|symbol_search"] = {
+						search_in_reference_assemblies = false,
+					},
+
+					-- 保留 .editorconfig 支持但禁用 LSP 格式化（避免编辑时触发）
+					["csharp|formatting"] = {
+						enable_editorconfig_support = true,
+						enable_lsp_formatting       = false,
 					},
 				},
-				capabilities = capabilities,
-				vim.keymap.set("n", "gd", require("omnisharp_extended").telescope_lsp_definition,
-					{ noremap = true }),
-				vim.keymap.set("n", "qf", vim.lsp.buf.code_action, { desc = "C# LSP quick fix" }),
 			})
+
+			vim.lsp.enable("roslyn")
+
+			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { noremap = true, silent = true })
 
 			vim.diagnostic.config {
 				virtual_text = {
@@ -81,26 +111,6 @@ return {
 				update_in_insert = false,
 				severity_sort = true,
 			}
-
-			vim.api.nvim_create_autocmd('LspAttach', {
-				callback = function(args)
-					local client = vim.lsp.get_client_by_id(args.data.client_id)
-					if not client then return end
-
-					local supported_filetypes = { cs = true, lua = true }
-
-					if client.supports_method('textDocument/formatting', 0) and
-					    supported_filetypes[vim.bo.filetype]
-					then
-						vim.api.nvim_create_autocmd('BufWritePre', {
-							buffer = args.buf,
-							callback = function()
-								vim.lsp.buf.format()
-							end,
-						})
-					end
-				end,
-			})
 		end
 	}
 }

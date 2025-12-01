@@ -3,7 +3,11 @@ return {
 		"nvimdev/lspsaga.nvim",
 		event = "LspAttach",
 		config = function()
-			require("lspsaga").setup({})
+			require("lspsaga").setup({
+				lightbulb = {
+					enable = false,  -- 关闭小灯泡
+				},
+			})
 
 			-- 安全触发 peek_definition，避免在浮窗中递归调用
 			local function safe_peek_definition()
