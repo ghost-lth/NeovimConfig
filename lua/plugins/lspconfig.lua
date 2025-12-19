@@ -100,6 +100,17 @@ return {
 
 			vim.lsp.enable("roslyn")
 
+			vim.api.nvim_create_autocmd("BufWritePre", {
+				group = vim.api.nvim_create_augroup("LspAutoFormat", { clear = true }),
+				callback = function()
+					vim.lsp.buf.format({
+						async = false,
+						timeout_ms = 3000,
+					})
+				end,
+			})
+
+
 			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { noremap = true, silent = true })
 
 			vim.diagnostic.config {
