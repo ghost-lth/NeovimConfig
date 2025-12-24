@@ -4,7 +4,10 @@ return {
 		"nvim-telescope/telescope.nvim",
 		-- 建议用最新提交或去掉 tag（0.1.8 比较旧，预览更容易触发已废弃 API）
 		-- tag = "0.1.8",
-		dependencies = { "nvim-lua/plenary.nvim" },
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			{ "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+		},
 		opts = {
 			defaults = {
 				preview = {
@@ -16,6 +19,15 @@ return {
 					timeout = 250,
 				},
 			},
+			extensions = {
+				fzf = {
+					fuzzy = true, -- false will only do exact matching
+					override_generic_sorter = true, -- override the generic sorter
+					override_file_sorter = true, -- override the file sorter
+					case_mode = "smart_case", -- or "ignore_case" or "respect_case"
+					-- the default case_mode is "smart_case"
+				}
+			},
 		},
 		config = function(_, opts)
 			local telescope = require("telescope")
@@ -23,17 +35,29 @@ return {
 
 			-- 先 setup，再定义键位（避免在模块未初始化前调用导致 nil）
 			local builtin = require("telescope.builtin")
-			vim.keymap.set("n", "<space>ff", builtin.find_files, { desc = "Telescope find files" })
+
+			vim.keymap.set("n", "<space>ff", function()
+				require("telescope.builtin").find_files({
+				})
+			end, { desc = "Telescope find files (include hidden)" })
+
 			vim.keymap.set("n", "<space>fb", builtin.buffers, { desc = "Telescope find buffers" })
+
 			vim.keymap.set("n", "<space>fc", function()
-				builtin.find_files({ cwd = vim.fn.stdpath("config") })
-			end)
+				require("telescope.builtin").find_files({
+					cwd = vim.fn.stdpath("config"), -- 查 ~/.config/nvim
+					-- 让 find_files 只列出 .http/.rest
+					find_command = { "rg", "--files", "--glob", "*.http", "--glob", "*.rest", "--glob", "*.lua" },
+				})
+			end, { desc = "Telescope find config (.http/.rest)" })
+
+
 			vim.keymap.set("n", "gi", builtin.lsp_implementations,
 				{ desc = "Telescope goto lsp_implementations" })
 			vim.keymap.set("n", "lr", builtin.lsp_references, { desc = "Telescope lsp references" })
 
 			-- 如果你有用 fzf 扩展，记得在 setup 之后再加载：
-			-- pcall(telescope.load_extension, "fzf")
+			pcall(telescope.load_extension, "fzf")
 		end,
 	},
 }
