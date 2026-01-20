@@ -103,6 +103,9 @@ return {
 			vim.api.nvim_create_autocmd("BufWritePre", {
 				group = vim.api.nvim_create_augroup("LspAutoFormat", { clear = true }),
 				callback = function()
+					if vim.bo.filetype == "liquid" then
+						return
+					end
 					vim.lsp.buf.format({
 						async = false,
 						timeout_ms = 3000,
