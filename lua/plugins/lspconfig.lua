@@ -6,7 +6,20 @@ return {
 			'neovim/nvim-lspconfig',
 		},
 		config = function()
+			-- Mason install path on ExternalSSD
+			local mason_path = "/Volumes/ExternalSSD/nvim/mason"
+			
+			-- Check if ExternalSSD is mounted
+			local ssd_mounted = vim.fn.isdirectory(mason_path) == 1
+			if not ssd_mounted then
+				vim.notify(
+					"Warning: ExternalSSD not mounted! Mason packages may not be available.",
+					vim.log.levels.WARN
+				)
+			end
+			
 			require("mason").setup({
+				install_root_dir = mason_path,
 				registries = {
 					"github:mason-org/mason-registry",
 					"github:Crashdummyy/mason-registry",
