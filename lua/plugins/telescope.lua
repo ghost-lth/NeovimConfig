@@ -10,12 +10,12 @@ return {
 		},
 		opts = {
 			defaults = {
-				-- Layout configuration
+				-- Layout configuration - optimized for fzf fuzzy search
 				layout_strategy = "horizontal",
 				layout_config = {
 					horizontal = {
-						preview_width = 0.55,     -- Preview takes 55% of width
-						results_width = 0.45,     -- Results take 45% of width
+						preview_width = 0.65,     -- Preview takes 65% of width (MORE space!)
+						results_width = 0.35,     -- Results take 35% of width (less needed with fzf)
 					},
 					width = 0.90,               -- Use 90% of screen width
 					height = 0.85,              -- Use 85% of screen height
