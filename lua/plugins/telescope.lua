@@ -10,6 +10,17 @@ return {
 		},
 		opts = {
 			defaults = {
+				-- Layout configuration
+				layout_strategy = "horizontal",
+				layout_config = {
+					horizontal = {
+						preview_width = 0.55,     -- Preview takes 55% of width
+						results_width = 0.45,     -- Results take 45% of width
+					},
+					width = 0.90,               -- Use 90% of screen width
+					height = 0.85,              -- Use 85% of screen height
+					preview_cutoff = 40,        -- Show preview if window > 40 cols
+				},
 				preview = {
 					-- 关键：先关闭预览中的 Treesitter 高亮，避免触发旧 API 路径
 					-- 即使你没装 nvim-treesitter，这里也能让 Telescope 预览稳定地回退到正则高亮
