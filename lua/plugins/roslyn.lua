@@ -52,5 +52,27 @@ return {
 		-- If the plugin should silence notifications about initialization
 		silent = true,
 		debug = false,
-	}, --
+	},
+	config = function(_, opts)
+		require("roslyn").setup(opts)
+
+		local group = vim.api.nvim_create_augroup("roslyn.nvim", { clear = false })
+		vim.api.nvim_clear_autocmds({
+			group = group,
+			event = "BufReadCmd",
+			pattern = "roslyn-source-generated://*",
+		})
+
+		vim.api.nvim_create_autocmd("BufReadCmd", {
+			group = group,
+			pattern = "roslyn-source-generated://*",
+			callback = function(args)
+				vim.bo[args.buf].modifiable = true
+				vim.bo[args.buf].swapfile = false
+				vim.bo[args.buf].filetype = "cs"
+				vim.api.nvim_buf_set_lines(args.buf, 0, -1, false, {})
+				vim.bo[args.buf].modifiable = false
+			end,
+		})
+	end,
 }
