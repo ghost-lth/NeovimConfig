@@ -5,15 +5,15 @@ return {
 		config = function()
 			require("lspsaga").setup({
 				lightbulb = {
-					enable = false,  -- 关闭小灯泡
+					enable = false, -- Disable the lightbulb indicator
 				},
 			})
 
-			-- 安全触发 peek_definition，避免在浮窗中递归调用
+			-- Safely trigger peek_definition to avoid recursion in floating windows
 			local function safe_peek_definition()
 				local win_config = vim.api.nvim_win_get_config(0)
 				if win_config.relative ~= "" then
-					-- 当前是浮窗窗口，跳过
+					-- Already in a floating window; skip
 					return
 				end
 				vim.cmd("Lspsaga peek_definition")

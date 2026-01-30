@@ -66,7 +66,7 @@ return {
 			local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
 
-			-- 统一降低文本变更触发频率（可放在全局）
+			-- Reduce text change debounce frequency (can be global).
 			local lsp_flags = { debounce_text_changes = 200 }
 
 			vim.lsp.config("roslyn", {
@@ -76,38 +76,38 @@ return {
 				flags = lsp_flags,
 				capabilities = capabilities,
 				settings = {
-					-- 背景分析“收紧”——性能收益显著（字段命名依不同版本可能略有差异）
+					-- Tighten background analysis for performance (field names may vary by version).
 					["csharp|background_analysis"] = {
-						open_files_only = true, -- 仅分析已打开文件
-						analyze_generated_files = false -- 源生成文件先不做背景分析
+						open_files_only = true, -- Only analyze open files
+						analyze_generated_files = false -- Skip background analysis for generated files
 					},
 
-					-- 关闭 CodeLens（引用/测试等在大仓库会变慢；需要时再恢复）
+					-- Disable CodeLens (references/tests can be slow in large repos; re-enable if needed).
 					["csharp|code_lens"] = {
 						dotnet_enable_references_code_lens = false,
 						dotnet_enable_tests_code_lens = false,
 					},
 
-					-- 补全策略降负：先关闭“未导入类型/扩展方法”等
+					-- Completion performance: disable unimported types/extension methods first.
 					["csharp|completion"] = {
 						show_unimported_types    = false,
 						show_extension_methods   = false,
 						enable_regex_completions = false,
 					},
 
-					-- Inlay Hints 全面关闭（与你原配置相反；如需，可只开某两项）
+					-- Disable inlay hints (enable selectively if needed).
 					["csharp|inlay_hints"] = {
 						csharp_enable_inlay_hints_for_implicit_object_creation = false,
 						csharp_enable_inlay_hints_for_implicit_variable_types  = false,
 						csharp_enable_inlay_hints_for_lambda_parameter_types   = false,
 					},
 
-					-- 符号搜索降负（不在引用程序集里找）
+					-- Reduce symbol search (do not search reference assemblies).
 					["csharp|symbol_search"] = {
 						search_in_reference_assemblies = false,
 					},
 
-					-- 保留 .editorconfig 支持但禁用 LSP 格式化（避免编辑时触发）
+					-- Keep .editorconfig support but disable LSP formatting (avoid editor-triggered format).
 					["csharp|formatting"] = {
 						enable_editorconfig_support = true,
 						enable_lsp_formatting       = false,

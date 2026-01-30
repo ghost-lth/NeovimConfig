@@ -5,7 +5,7 @@ return {
 		config = function(_, opts)
 			require("nvim-autopairs").setup(opts)
 
-			-- 如果你还用了 nvim-cmp，可以加上这个
+			-- If you also use nvim-cmp, add this
 			local cmp_autopairs = require("nvim-autopairs.completion.cmp")
 			local cmp_ok, cmp = pcall(require, "cmp")
 			if cmp_ok then

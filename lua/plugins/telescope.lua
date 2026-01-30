@@ -2,7 +2,7 @@
 return {
 	{
 		"nvim-telescope/telescope.nvim",
-		-- 建议用最新提交或去掉 tag（0.1.8 比较旧，预览更容易触发已废弃 API）
+		-- Recommend using latest commit or removing the tag (0.1.8 is old and preview may hit deprecated APIs).
 		-- tag = "0.1.8",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
@@ -22,10 +22,10 @@ return {
 					preview_cutoff = 40,        -- Show preview if window > 40 cols
 				},
 				preview = {
-					-- 关键：先关闭预览中的 Treesitter 高亮，避免触发旧 API 路径
-					-- 即使你没装 nvim-treesitter，这里也能让 Telescope 预览稳定地回退到正则高亮
+					-- Key: disable Treesitter highlighting in preview to avoid deprecated API paths.
+					-- Even without nvim-treesitter, this keeps preview stable with regex highlighting.
 					treesitter = false,
-					-- 可选：限制大文件以防卡顿
+					-- Optional: limit large files to reduce stutter.
 					filesize_limit = 10, -- MB
 					timeout = 250,
 				},
@@ -44,7 +44,7 @@ return {
 			local telescope = require("telescope")
 			telescope.setup(opts)
 
-			-- 先 setup，再定义键位（避免在模块未初始化前调用导致 nil）
+			-- Setup first, then define keymaps (avoid nil before module init).
 			local builtin = require("telescope.builtin")
 
 			vim.keymap.set("n", "<space>ff", function()
@@ -56,8 +56,8 @@ return {
 
 			vim.keymap.set("n", "<space>fc", function()
 				require("telescope.builtin").find_files({
-					cwd = vim.fn.stdpath("config"), -- 查 ~/.config/nvim
-					-- 让 find_files 只列出 .http/.rest
+					cwd = vim.fn.stdpath("config"), -- Search ~/.config/nvim
+					-- Limit find_files to .http/.rest/.lua
 					find_command = { "rg", "--files", "--glob", "*.http", "--glob", "*.rest", "--glob", "*.lua" },
 				})
 			end, { desc = "Telescope find config (.http/.rest)" })
@@ -67,7 +67,7 @@ return {
 				{ desc = "Telescope goto lsp_implementations" })
 			vim.keymap.set("n", "lr", builtin.lsp_references, { desc = "Telescope lsp references" })
 
-			-- 如果你有用 fzf 扩展，记得在 setup 之后再加载：
+			-- If you use the fzf extension, load it after setup.
 			pcall(telescope.load_extension, "fzf")
 		end,
 	},
