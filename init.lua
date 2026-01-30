@@ -12,3 +12,6 @@ vim.o.swapfile = false
 vim.o.number = true
 vim.opt.shadafile = "NONE"
 vim.lsp.set_log_level('ERROR')
+vim.opt.lazyredraw = true
+vim.opt.smoothscroll = false
+vim.opt.synmaxcol = 200

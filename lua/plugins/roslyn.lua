@@ -22,7 +22,11 @@ return {
 		--         end
 		--     end)
 		-- end
-		choose_target = nil,
+		choose_target = function(targets)
+			return vim.iter(targets):find(function(item)
+				return item:match("Picasso%.slnx$") ~= nil
+			end)
+		end,
 
 		-- Optional function that takes the selected target as the only argument.
 		-- Returns a boolean of whether it should be ignored to attach to or not

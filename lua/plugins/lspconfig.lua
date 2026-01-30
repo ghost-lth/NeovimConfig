@@ -8,6 +8,7 @@ return {
 		config = function()
 			-- Mason install path on ExternalSSD
 			local mason_path = "/Volumes/ExternalSSD/nvim/mason"
+			vim.env.MASON = mason_path
 			
 			-- Check if ExternalSSD is mounted
 			local ssd_mounted = vim.fn.isdirectory(mason_path) == 1
@@ -69,6 +70,9 @@ return {
 			local lsp_flags = { debounce_text_changes = 200 }
 
 			vim.lsp.config("roslyn", {
+				cmd = {
+					"/Volumes/ExternalSSD/nvim/roslyn-x64/bin/roslyn",
+				},
 				flags = lsp_flags,
 				capabilities = capabilities,
 				settings = {
@@ -126,8 +130,9 @@ return {
 				end,
 			})
 
-
 			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { noremap = true, silent = true })
+
+
 
 			vim.diagnostic.config {
 				virtual_text = {
