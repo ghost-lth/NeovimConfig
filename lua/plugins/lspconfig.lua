@@ -73,6 +73,12 @@ return {
 				cmd = {
 					"/Volumes/ExternalSSD/nvim/roslyn-x64/bin/roslyn",
 				},
+				cmd_env = {
+					DOTNET_ROOT = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.103-osx-x64.real",
+					DOTNET_MULTILEVEL_LOOKUP = "0",
+					DOTNET_HOST_PATH = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.103-osx-x64.real/dotnet",
+					PATH = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.103-osx-x64.real:" .. vim.env.PATH,
+				},
 				flags = lsp_flags,
 				capabilities = capabilities,
 				settings = {
