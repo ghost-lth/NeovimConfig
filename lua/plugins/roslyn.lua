@@ -9,7 +9,7 @@ return {
 		-- - "auto": Does nothing for filewatching, leaving everything as default
 		-- - "roslyn": Turns off neovim filewatching which will make roslyn do the filewatching
 		-- - "off": Hack to turn off all filewatching. (Can be used if you notice performance issues)
-		filewatching = "off",
+		filewatching = "roslyn",
 
 		-- Optional function that takes an array of targets as the only argument. Return the target you
 		-- want to use. If it returns `nil`, then it falls back to guessing the target like normal
@@ -24,8 +24,11 @@ return {
 		-- end
 		choose_target = function(targets)
 			return vim.iter(targets):find(function(item)
-				return item:match("Picasso%.slnx$") ~= nil
+				return item:match("Microsoft%.Falcon%.TuringBot%.slnx$") ~= nil
 			end)
+				or vim.iter(targets):find(function(item)
+					return item:match("Picasso%.slnx$") ~= nil
+				end)
 		end,
 
 		-- Optional function that takes the selected target as the only argument.
@@ -47,11 +50,11 @@ return {
 		-- Whether or not to lock the solution target after the first attach.
 		-- This will always attach to the target in `vim.g.roslyn_nvim_selected_solution`.
 		-- NOTE: You can use `:Roslyn target` to change the target
-		lock_target = false,
+		lock_target = true,
 
 		-- If the plugin should silence notifications about initialization
-		silent = true,
-		debug = false,
+		silent = false,
+		debug = true,
 	},
 	config = function(_, opts)
 		require("roslyn").setup(opts)

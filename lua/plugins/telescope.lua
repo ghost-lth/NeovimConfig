@@ -46,9 +46,17 @@ return {
 
 			-- Setup first, then define keymaps (avoid nil before module init).
 			local builtin = require("telescope.builtin")
+			local function git_root()
+				local buffer_path = vim.api.nvim_buf_get_name(0)
+				local search_path = buffer_path ~= "" and vim.fs.dirname(buffer_path) or vim.uv.cwd()
+				local git_dir = vim.fs.find(".git", { path = search_path, upward = true })[1]
+
+				return git_dir and vim.fs.dirname(git_dir) or vim.uv.cwd()
+			end
 
 			vim.keymap.set("n", "<space>ff", function()
 				require("telescope.builtin").find_files({
+					cwd = git_root(),
 				})
 			end, { desc = "Telescope find files (include hidden)" })
 

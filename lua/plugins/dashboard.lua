@@ -37,6 +37,16 @@ return {
 						{
 							icon = '   ',
 							icon_hl = 'DashboardIcon',
+							desc = 'Ask AI                   ',
+							desc_hl = 'DashboardDesc',
+							key = 'a',
+							key_hl = 'DashboardKey',
+							key_format = ' %s',
+							action = 'AvanteAsk'
+						},
+						{
+							icon = '   ',
+							icon_hl = 'DashboardIcon',
 							desc = 'Find File                ',
 							desc_hl = 'DashboardDesc',
 							key = 'f',

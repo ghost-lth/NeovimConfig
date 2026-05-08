@@ -6,6 +6,8 @@ return {
 			'neovim/nvim-lspconfig',
 		},
 		config = function()
+			vim.opt.laststatus = 3
+
 			-- Mason install path on ExternalSSD
 			local mason_path = "/Volumes/ExternalSSD/nvim/mason"
 			vim.env.MASON = mason_path
@@ -70,14 +72,11 @@ return {
 			local lsp_flags = { debounce_text_changes = 200 }
 
 			vim.lsp.config("roslyn", {
-				cmd = {
-					"/Volumes/ExternalSSD/nvim/roslyn-x64/bin/roslyn",
-				},
 				cmd_env = {
-					DOTNET_ROOT = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.103-osx-x64.real",
+					DOTNET_ROOT = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.201-osx-arm64",
 					DOTNET_MULTILEVEL_LOOKUP = "0",
-					DOTNET_HOST_PATH = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.103-osx-x64.real/dotnet",
-					PATH = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.103-osx-x64.real:" .. vim.env.PATH,
+					DOTNET_HOST_PATH = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.201-osx-arm64/dotnet",
+					PATH = "/Volumes/ExternalSSD/repo/work/dotnet-sdk-10.0.201-osx-arm64:" .. vim.env.PATH,
 				},
 				flags = lsp_flags,
 				capabilities = capabilities,
@@ -137,6 +136,12 @@ return {
 			})
 
 			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { noremap = true, silent = true })
+			vim.keymap.set("n", "gD", vim.lsp.buf.definition, { noremap = true, silent = true })
+			vim.keymap.set("n", "gi", vim.lsp.buf.implementation, { noremap = true, silent = true })
+			vim.keymap.set("n", "gr", vim.lsp.buf.references, { noremap = true, silent = true })
+			vim.keymap.set("n", "K", vim.lsp.buf.hover, { noremap = true, silent = true })
+			vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { noremap = true, silent = true })
+			vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { noremap = true, silent = true })
 
 
 
